@@ -2,5 +2,37 @@
 name = "laravel-login-link"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.99"
+description = "Quickly log in to your local environment: a Rust port of spatie/laravel-login-link for Laravel for Rust."
+license = "MIT"
+repository = "https://github.com/mohamedkaram400/laravel-login-link"
 
+# The framework dependency is renamed to `laravel` so our code matches the
+# framework documentation's `use laravel::...` examples verbatim.
 [dependencies]
+laravel = { package = "laravel-rust", version = ">=0.7.0, <0.8.0", default-features = false, features = ["database"] }
+
+# The framework requires exactly one database driver feature to compile
+# (`database-sqlite`, `database-postgres` or `database-mysql`). A consuming
+# application already enables its own driver through its `laravel-rust`
+# dependency, and Cargo feature unification carries it here automatically —
+# these passthroughs exist for standalone builds of this crate (local dev,
+# docs.rs, `cargo publish`).
+[features]
+default = []
+sqlite = ["laravel/database-sqlite"]
+postgres = ["laravel/database-postgres"]
+mysql = ["laravel/database-mysql"]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
+# Test-only extras: sqlite for the test database, minijinja for rendering the
+# package's own views. Never forced onto consumers (see docs/packages.md).
+[dev-dependencies]
+laravel = { package = "laravel-rust", version = ">=0.7.0, <0.8.0", default-features = false, features = ["database-sqlite", "minijinja"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
